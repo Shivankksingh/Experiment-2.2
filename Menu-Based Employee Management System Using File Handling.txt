@@ -1,0 +1,122 @@
+import java.io.*;
+import java.util.*;
+
+class Employee implements Serializable {
+    private static final long serialVersionUID = 1L;
+    int id;
+    String name;
+    String designation;
+    double salary;
+
+    public Employee(int id, String name, String designation, double salary) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.salary = salary;
+    }
+
+    public void display() {
+        System.out.printf("ID: %d, Name: %s, Designation: %s, Salary: %.2f%n",
+                id, name, designation, salary);
+    }
+}
+
+public class EmployeeManagementSystem {
+    private static final String FILE_NAME = "employees.ser";
+
+    public static void addEmployee() {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Employee ID: ");
+        int id = sc.nextInt();
+        sc.nextLine(); // consume newline
+
+        System.out.print("Enter Employee Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Designation: ");
+        String designation = sc.nextLine();
+
+        System.out.print("Enter Salary: ");
+        double salary = sc.nextDouble();
+
+        Employee emp = new Employee(id, name, designation, salary);
+
+        try {
+            // Append object to file
+            FileOutputStream fos = new FileOutputStream(FILE_NAME, true);
+            ObjectOutputStream oos;
+
+            // If file is empty, create normal ObjectOutputStream
+            if (new File(FILE_NAME).length() == 0) {
+                oos = new ObjectOutputStream(fos);
+            } else {
+                // Custom ObjectOutputStream to avoid header corruption when appending
+                oos = new ObjectOutputStream(fos) {
+                    protected void writeStreamHeader() throws IOException {
+                        reset();
+                    }
+                };
+            }
+
+            oos.writeObject(emp);
+            oos.close();
+            fos.close();
+
+            System.out.println("Employee record added successfully.");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void displayEmployees() {
+        try {
+            FileInputStream fis = new FileInputStream(FILE_NAME);
+            ObjectInputStream ois = new ObjectInputStream(fis);
+
+            System.out.println("\nEmployee Records:");
+            while (true) {
+                try {
+                    Employee emp = (Employee) ois.readObject();
+                    emp.display();
+                } catch (EOFException e) {
+                    break; // End of file
+                }
+            }
+            ois.close();
+            fis.close();
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("No records found or error occurred.");
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n--- Employee Management System ---");
+            System.out.println("1. Add Employee");
+            System.out.println("2. Display All Employees");
+            System.out.println("3. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addEmployee();
+                    break;
+                case 2:
+                    displayEmployees();
+                    break;
+                case 3:
+                    System.out.println("Exiting the system...");
+                    break;
+                default:
+                    System.out.println("Invalid choice! Try again.");
+            }
+        } while (choice != 3);
+
+        sc.close();
+    }
+}

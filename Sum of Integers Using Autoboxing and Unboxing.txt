@@ -1,0 +1,34 @@
+import java.util.*;
+
+public class SumUsingAutoboxing {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Collection to hold Integer objects (autoboxing will happen here)
+        ArrayList<Integer> numbers = new ArrayList<>();
+
+        System.out.println("Enter integers (type 'done' to finish):");
+
+        while (true) {
+            String input = sc.next();
+            if (input.equalsIgnoreCase("done")) {
+                break;
+            }
+
+            // Parse string into int
+            int num = Integer.parseInt(input);
+
+            // Autoboxing: int -> Integer (automatically happens)
+            numbers.add(num);
+        }
+
+        int sum = 0;
+        // Enhanced for loop automatically does unboxing: Integer -> int
+        for (Integer i : numbers) {
+            sum += i;  // unboxing here
+        }
+
+        System.out.println("The sum of entered integers is: " + sum);
+        sc.close();
+    }
+}
